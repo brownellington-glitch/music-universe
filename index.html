@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Universe - Interactive Artist Relationship Map</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a1a;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  #graph-container {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0; left: 0;
+  }
+
+  /* Header */
+  #header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 56px;
+    background: linear-gradient(180deg, rgba(10,10,26,0.95) 0%, rgba(10,10,26,0.7) 100%);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  #header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.5px;
+  }
+  #header .subtitle {
+    font-size: 12px;
+    color: #666;
+    margin-left: 12px;
+  }
+
+  /* Search */
+  #search-container {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 101;
+  }
+  #search-input {
+    width: 280px;
+    padding: 8px 16px 8px 36px;
+    background: rgba(30,30,60,0.9);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px;
+    color: #e0e0e0;
+    font-size: 14px;
+    outline: none;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s;
+  }
+  #search-input:focus {
+    border-color: rgba(102,126,234,0.5);
+    box-shadow: 0 0 20px rgba(102,126,234,0.15);
+    width: 360px;
+  }
+  #search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    font-size: 14px;
+  }
+  #search-results {
+    position: absolute;
+    top: 42px;
+    left: 0; right: 0;
+    background: rgba(20,20,45,0.95);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+    backdrop-filter: blur(12px);
+  }
+  .search-result-item {
+    padding: 10px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.2s;
+  }
+  .search-result-item:hover { background: rgba(102,126,234,0.15); }
+  .search-result-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .search-result-name { font-size: 14px; }
+  .search-result-genre { font-size: 11px; color: #888; margin-left: auto; }
+
+  /* Controls */
+  #controls {
+    position: fixed;
+    top: 70px;
+    right: 16px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .control-btn {
+    width: 40px; height: 40px;
+    background: rgba(30,30,60,0.8);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    color: #aaa;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+  }
+  .control-btn:hover { background: rgba(102,126,234,0.3); color: #fff; }
+
+  /* View Mode Toggle */
+  #view-toggle {
+    position: fixed;
+    top: 70px;
+    left: 16px;
+    z-index: 100;
+    display: flex;
+    gap: 4px;
+    background: rgba(30,30,60,0.8);
+    border-radius: 10px;
+    padding: 4px;
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(8px);
+  }
+  .view-btn {
+    padding: 6px 14px;
+    background: transparent;
+    border: none;
+    color: #888;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .view-btn.active {
+    background: rgba(102,126,234,0.3);
+    color: #fff;
+  }
+
+  /* Genre Legend */
+  #genre-legend {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 100;
+    background: rgba(15,15,35,0.9);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 12px 16px;
+    backdrop-filter: blur(12px);
+    max-height: 300px;
+    overflow-y: auto;
+    max-width: 220px;
+  }
+  #genre-legend h3 {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #666;
+    margin-bottom: 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-size: 12px;
+  }
+  .legend-item:hover { opacity: 0.8; }
+  .legend-item.dimmed { opacity: 0.3; }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Info Panel */
+  #info-panel {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 100;
+    background: rgba(15,15,35,0.95);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 20px;
+    width: 300px;
+    backdrop-filter: blur(12px);
+    display: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+  }
+  #info-panel .close-btn {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 20px;
+    cursor: pointer;
+  }
+  #info-panel .artist-name {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  #info-panel .artist-years {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 10px;
+  }
+  #info-panel .artist-genre {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 14px;
+  }
+  #info-panel .connections-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #666;
+    margin-bottom: 8px;
+  }
+  #info-panel .connection-list {
+    list-style: none;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  #info-panel .connection-item {
+    padding: 5px 0;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: color 0.2s;
+  }
+  #info-panel .connection-item:hover { color: #667eea; }
+  .conn-arrow { font-size: 10px; color: #555; }
+  .conn-type {
+    font-size: 10px;
+    color: #555;
+    margin-left: auto;
+    font-style: italic;
+  }
+
+  /* Stats */
+  #stats {
+    position: fixed;
+    top: 10px;
+    right: 16px;
+    z-index: 101;
+    font-size: 11px;
+    color: #555;
+  }
+
+  /* Tooltip */
+  .tooltip {
+    position: absolute;
+    background: rgba(20,20,45,0.95);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    pointer-events: none;
+    z-index: 200;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    white-space: nowrap;
+  }
+  .tooltip .tt-name { font-weight: 600; }
+  .tooltip .tt-genre { font-size: 11px; color: #888; }
+
+  /* Link styles */
+  .link-direct { stroke-dasharray: none; }
+  .link-inspiration { stroke-dasharray: 6 4; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <h1>Music Universe</h1>
+  <span class="subtitle">Interactive Artist Influence Map</span>
+</div>
+
+<div id="search-container">
+  <span id="search-icon">&#128269;</span>
+  <input type="text" id="search-input" placeholder="Search artists or genres...">
+  <div id="search-results"></div>
+</div>
+
+<div id="stats"></div>
+
+<div id="view-toggle">
+  <button class="view-btn active" data-view="artists">Artists</button>
+  <button class="view-btn" data-view="genres">Genre Map</button>
+</div>
+
+<div id="controls">
+  <button class="control-btn" id="zoom-in" title="Zoom In">+</button>
+  <button class="control-btn" id="zoom-out" title="Zoom Out">&minus;</button>
+  <button class="control-btn" id="zoom-reset" title="Reset View">&#8634;</button>
+</div>
+
+<div id="genre-legend"></div>
+
+<div id="info-panel">
+  <button class="close-btn" id="close-panel">&times;</button>
+  <div id="panel-content"></div>
+</div>
+
+<div id="graph-container">
+  <svg id="graph"></svg>
+</div>
+
+<div class="tooltip" id="tooltip" style="display:none"></div>
+
+<script>
+const width = window.innerWidth;
+const height = window.innerHeight;
+
+const svg = d3.select('#graph')
+  .attr('width', width)
+  .attr('height', height);
+
+const g = svg.append('g');
+
+const zoom = d3.zoom()
+  .scaleExtent([0.2, 5])
+  .on('zoom', (event) => {
+    g.attr('transform', event.transform);
+  });
+
+svg.call(zoom);
+
+let data, genreMap, artistMap;
+let currentView = 'artists';
+let activeGenreFilter = null;
+let selectedNode = null;
+
+// Load data
+fetch('data.json').then(r => r.json()).then(rawData => {
+  data = rawData;
+  genreMap = {};
+  data.genres.forEach(g => genreMap[g.id] = g);
+  artistMap = {};
+  data.artists.forEach(a => artistMap[a.id] = a);
+
+  // Filter out influences referencing missing artists
+  data.influences = data.influences.filter(i => artistMap[i.source] && artistMap[i.target]);
+
+  document.getElementById('stats').textContent =
+    `${data.artists.length} artists | ${data.influences.length} connections | ${data.genres.length} genres`;
+
+  buildLegend();
+  renderArtistView();
+});
+
+function buildLegend() {
+  const legend = document.getElementById('genre-legend');
+  legend.innerHTML = '<h3>Genres</h3>';
+  data.genres.forEach(g => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="legend-dot" style="background:${g.color}"></span>${g.name}`;
+    item.addEventListener('click', () => toggleGenreFilter(g.id));
+    legend.appendChild(item);
+  });
+}
+
+function toggleGenreFilter(genreId) {
+  if (activeGenreFilter === genreId) {
+    activeGenreFilter = null;
+    document.querySelectorAll('.legend-item').forEach(el => el.classList.remove('dimmed'));
+  } else {
+    activeGenreFilter = genreId;
+    document.querySelectorAll('.legend-item').forEach((el, i) => {
+      el.classList.toggle('dimmed', data.genres[i].id !== genreId);
+    });
+  }
+  if (currentView === 'artists') renderArtistView();
+  else renderGenreView();
+}
+
+// ========== ARTIST VIEW ==========
+function renderArtistView() {
+  g.selectAll('*').remove();
+  currentView = 'artists';
+
+  const nodes = data.artists.map(a => ({...a}));
+  const nodeById = {};
+  nodes.forEach(n => nodeById[n.id] = n);
+
+  let links = data.influences
+    .filter(i => nodeById[i.source] && nodeById[i.target])
+    .map(i => ({source: i.source, target: i.target, type: i.type}));
+
+  // Apply genre filter
+  if (activeGenreFilter) {
+    const relevantIds = new Set(nodes.filter(n => n.genre === activeGenreFilter).map(n => n.id));
+    // Also include artists connected to filtered genre
+    links.forEach(l => {
+      const sid = typeof l.source === 'object' ? l.source.id : l.source;
+      const tid = typeof l.target === 'object' ? l.target.id : l.target;
+      if (relevantIds.has(sid)) relevantIds.add(tid);
+      if (relevantIds.has(tid)) relevantIds.add(sid);
+    });
+    const filteredNodes = nodes.filter(n => relevantIds.has(n.id));
+    const filteredIds = new Set(filteredNodes.map(n => n.id));
+    links = links.filter(l => {
+      const sid = typeof l.source === 'object' ? l.source.id : l.source;
+      const tid = typeof l.target === 'object' ? l.target.id : l.target;
+      return filteredIds.has(sid) && filteredIds.has(tid);
+    });
+    renderForceGraph(filteredNodes, links);
+  } else {
+    renderForceGraph(nodes, links);
+  }
+}
+
+function renderForceGraph(nodes, links) {
+  g.selectAll('*').remove();
+
+  // Defs for glow
+  const defs = g.append('defs');
+  const filter = defs.append('filter').attr('id', 'glow');
+  filter.append('feGaussianBlur').attr('stdDeviation', '3').attr('result', 'coloredBlur');
+  const feMerge = filter.append('feMerge');
+  feMerge.append('feMergeNode').attr('in', 'coloredBlur');
+  feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+  // Arrow markers
+  defs.selectAll('marker')
+    .data(['direct', 'inspiration'])
+    .join('marker')
+    .attr('id', d => `arrow-${d}`)
+    .attr('viewBox', '0 -5 10 10')
+    .attr('refX', 20)
+    .attr('refY', 0)
+    .attr('markerWidth', 6)
+    .attr('markerHeight', 6)
+    .attr('orient', 'auto')
+    .append('path')
+    .attr('d', 'M0,-4L8,0L0,4')
+    .attr('fill', d => d === 'direct' ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.12)');
+
+  const simulation = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(d => d.id).distance(100))
+    .force('charge', d3.forceManyBody().strength(-300))
+    .force('center', d3.forceCenter(width / 2, height / 2))
+    .force('collision', d3.forceCollide().radius(d => getRadius(d) + 8));
+
+  const link = g.append('g')
+    .selectAll('line')
+    .data(links)
+    .join('line')
+    .attr('stroke', d => {
+      const sourceGenre = (typeof d.source === 'object' ? d.source : nodeById(d.source))?.genre;
+      return 'rgba(255,255,255,0.08)';
+    })
+    .attr('stroke-width', d => d.type === 'direct' ? 1.5 : 0.8)
+    .attr('class', d => `link-${d.type}`)
+    .attr('marker-end', d => `url(#arrow-${d.type})`);
+
+  const nodeGroup = g.append('g')
+    .selectAll('g')
+    .data(nodes)
+    .join('g')
+    .call(d3.drag()
+      .on('start', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        d.fx = d.x; d.fy = d.y;
+      })
+      .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+      .on('end', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0);
+        d.fx = null; d.fy = null;
+      })
+    );
+
+  nodeGroup.append('circle')
+    .attr('r', d => getRadius(d))
+    .attr('fill', d => genreMap[d.genre]?.color || '#666')
+    .attr('stroke', d => genreMap[d.genre]?.color || '#666')
+    .attr('stroke-width', 2)
+    .attr('fill-opacity', 0.2)
+    .attr('stroke-opacity', 0.8)
+    .style('filter', 'url(#glow)')
+    .style('cursor', 'pointer');
+
+  nodeGroup.append('text')
+    .text(d => d.name)
+    .attr('text-anchor', 'middle')
+    .attr('dy', d => getRadius(d) + 14)
+    .attr('fill', '#aaa')
+    .attr('font-size', d => d.importance >= 10 ? '11px' : '9px')
+    .attr('font-weight', d => d.importance >= 10 ? '500' : '400')
+    .style('pointer-events', 'none');
+
+  // Interactions
+  nodeGroup.on('mouseover', function(event, d) {
+    showTooltip(event, d);
+    highlightConnections(d, nodes, links, link, nodeGroup);
+  })
+  .on('mouseout', function() {
+    hideTooltip();
+    resetHighlight(link, nodeGroup);
+  })
+  .on('click', function(event, d) {
+    event.stopPropagation();
+    showInfoPanel(d);
+  });
+
+  svg.on('click', () => {
+    hideInfoPanel();
+    selectedNode = null;
+  });
+
+  simulation.on('tick', () => {
+    link
+      .attr('x1', d => d.source.x)
+      .attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x)
+      .attr('y2', d => d.target.y);
+    nodeGroup.attr('transform', d => `translate(${d.x},${d.y})`);
+  });
+
+  // Center the view
+  setTimeout(() => {
+    svg.transition().duration(800).call(
+      zoom.transform,
+      d3.zoomIdentity.translate(width / 2, height / 2).scale(0.8).translate(-width / 2, -height / 2)
+    );
+  }, 500);
+}
+
+function getRadius(d) {
+  return d.importance >= 10 ? 14 : d.importance >= 9 ? 10 : 7;
+}
+
+function highlightConnections(d, nodes, links, linkSel, nodeSel) {
+  const connectedIds = new Set();
+  connectedIds.add(d.id);
+  links.forEach(l => {
+    const sid = typeof l.source === 'object' ? l.source.id : l.source;
+    const tid = typeof l.target === 'object' ? l.target.id : l.target;
+    if (sid === d.id) connectedIds.add(tid);
+    if (tid === d.id) connectedIds.add(sid);
+  });
+
+  linkSel.attr('stroke-opacity', l => {
+    const sid = typeof l.source === 'object' ? l.source.id : l.source;
+    const tid = typeof l.target === 'object' ? l.target.id : l.target;
+    return (sid === d.id || tid === d.id) ? 0.6 : 0.03;
+  }).attr('stroke', l => {
+    const sid = typeof l.source === 'object' ? l.source.id : l.source;
+    const tid = typeof l.target === 'object' ? l.target.id : l.target;
+    if (sid === d.id || tid === d.id) {
+      return l.type === 'direct' ? '#667eea' : '#9b59b6';
+    }
+    return 'rgba(255,255,255,0.08)';
+  }).attr('stroke-width', l => {
+    const sid = typeof l.source === 'object' ? l.source.id : l.source;
+    const tid = typeof l.target === 'object' ? l.target.id : l.target;
+    return (sid === d.id || tid === d.id) ? 2.5 : 0.5;
+  });
+
+  nodeSel.select('circle')
+    .attr('fill-opacity', n => connectedIds.has(n.id) ? 0.5 : 0.05)
+    .attr('stroke-opacity', n => connectedIds.has(n.id) ? 1 : 0.15);
+  nodeSel.select('text')
+    .attr('fill-opacity', n => connectedIds.has(n.id) ? 1 : 0.15);
+}
+
+function resetHighlight(linkSel, nodeSel) {
+  linkSel
+    .attr('stroke', 'rgba(255,255,255,0.08)')
+    .attr('stroke-opacity', 1)
+    .attr('stroke-width', d => d.type === 'direct' ? 1.5 : 0.8);
+  nodeSel.select('circle')
+    .attr('fill-opacity', 0.2)
+    .attr('stroke-opacity', 0.8);
+  nodeSel.select('text')
+    .attr('fill-opacity', 1);
+}
+
+// ========== GENRE VIEW ==========
+function renderGenreView() {
+  g.selectAll('*').remove();
+  currentView = 'genres';
+
+  const nodes = data.genres.map(g => ({...g, radius: 30}));
+  const nodeById = {};
+  nodes.forEach(n => nodeById[n.id] = n);
+
+  const links = data.genreEvolution
+    .filter(e => nodeById[e.from] && nodeById[e.to])
+    .map(e => ({source: e.from, target: e.to}));
+
+  // Count artists per genre
+  const genreCounts = {};
+  data.artists.forEach(a => {
+    genreCounts[a.genre] = (genreCounts[a.genre] || 0) + 1;
+  });
+  nodes.forEach(n => n.radius = 20 + (genreCounts[n.id] || 0) * 4);
+
+  const defs = g.append('defs');
+  const filter = defs.append('filter').attr('id', 'glow2');
+  filter.append('feGaussianBlur').attr('stdDeviation', '4').attr('result', 'coloredBlur');
+  const feMerge = filter.append('feMerge');
+  feMerge.append('feMergeNode').attr('in', 'coloredBlur');
+  feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+  defs.append('marker')
+    .attr('id', 'genre-arrow')
+    .attr('viewBox', '0 -5 10 10')
+    .attr('refX', 30)
+    .attr('refY', 0)
+    .attr('markerWidth', 8)
+    .attr('markerHeight', 8)
+    .attr('orient', 'auto')
+    .append('path')
+    .attr('d', 'M0,-4L8,0L0,4')
+    .attr('fill', 'rgba(255,255,255,0.3)');
+
+  const simulation = d3.forceSimulation(nodes)
+    .force('link', d3.forceLink(links).id(d => d.id).distance(180))
+    .force('charge', d3.forceManyBody().strength(-800))
+    .force('center', d3.forceCenter(width / 2, height / 2))
+    .force('collision', d3.forceCollide().radius(d => d.radius + 20));
+
+  const link = g.append('g')
+    .selectAll('line')
+    .data(links)
+    .join('line')
+    .attr('stroke', 'rgba(255,255,255,0.15)')
+    .attr('stroke-width', 2)
+    .attr('marker-end', 'url(#genre-arrow)');
+
+  const nodeGroup = g.append('g')
+    .selectAll('g')
+    .data(nodes)
+    .join('g')
+    .call(d3.drag()
+      .on('start', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0.3).restart();
+        d.fx = d.x; d.fy = d.y;
+      })
+      .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+      .on('end', (event, d) => {
+        if (!event.active) simulation.alphaTarget(0);
+        d.fx = null; d.fy = null;
+      })
+    );
+
+  nodeGroup.append('circle')
+    .attr('r', d => d.radius)
+    .attr('fill', d => d.color)
+    .attr('fill-opacity', 0.15)
+    .attr('stroke', d => d.color)
+    .attr('stroke-width', 2.5)
+    .attr('stroke-opacity', 0.7)
+    .style('filter', 'url(#glow2)')
+    .style('cursor', 'pointer');
+
+  nodeGroup.append('text')
+    .text(d => d.name)
+    .attr('text-anchor', 'middle')
+    .attr('dy', 4)
+    .attr('fill', '#e0e0e0')
+    .attr('font-size', '12px')
+    .attr('font-weight', '600')
+    .style('pointer-events', 'none');
+
+  nodeGroup.append('text')
+    .text(d => `${d.era} | ${genreCounts[d.id] || 0} artists`)
+    .attr('text-anchor', 'middle')
+    .attr('dy', 18)
+    .attr('fill', '#888')
+    .attr('font-size', '9px')
+    .style('pointer-events', 'none');
+
+  nodeGroup.on('click', function(event, d) {
+    event.stopPropagation();
+    activeGenreFilter = d.id;
+    document.querySelectorAll('.legend-item').forEach((el, i) => {
+      el.classList.toggle('dimmed', data.genres[i].id !== d.id);
+    });
+    document.querySelector('.view-btn[data-view="artists"]').click();
+  });
+
+  nodeGroup.on('mouseover', function(event, d) {
+    const tt = document.getElementById('tooltip');
+    tt.innerHTML = `<div class="tt-name">${d.name}</div><div class="tt-genre">${d.era} | ${genreCounts[d.id] || 0} artists</div>`;
+    tt.style.display = 'block';
+    tt.style.left = (event.pageX + 15) + 'px';
+    tt.style.top = (event.pageY - 10) + 'px';
+  })
+  .on('mouseout', () => {
+    document.getElementById('tooltip').style.display = 'none';
+  });
+
+  simulation.on('tick', () => {
+    link
+      .attr('x1', d => d.source.x)
+      .attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x)
+      .attr('y2', d => d.target.y);
+    nodeGroup.attr('transform', d => `translate(${d.x},${d.y})`);
+  });
+}
+
+// ========== UI INTERACTIONS ==========
+
+// View toggle
+document.querySelectorAll('.view-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    const view = this.dataset.view;
+    if (view === 'artists') renderArtistView();
+    else renderGenreView();
+  });
+});
+
+// Zoom controls
+document.getElementById('zoom-in').addEventListener('click', () => {
+  svg.transition().duration(300).call(zoom.scaleBy, 1.5);
+});
+document.getElementById('zoom-out').addEventListener('click', () => {
+  svg.transition().duration(300).call(zoom.scaleBy, 0.67);
+});
+document.getElementById('zoom-reset').addEventListener('click', () => {
+  activeGenreFilter = null;
+  document.querySelectorAll('.legend-item').forEach(el => el.classList.remove('dimmed'));
+  svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity);
+  if (currentView === 'artists') renderArtistView();
+  else renderGenreView();
+});
+
+// Search
+const searchInput = document.getElementById('search-input');
+const searchResults = document.getElementById('search-results');
+
+searchInput.addEventListener('input', function() {
+  const query = this.value.toLowerCase().trim();
+  if (!query || !data) {
+    searchResults.style.display = 'none';
+    return;
+  }
+
+  const matches = data.artists.filter(a =>
+    a.name.toLowerCase().includes(query) ||
+    genreMap[a.genre]?.name.toLowerCase().includes(query)
+  ).slice(0, 10);
+
+  if (matches.length === 0) {
+    searchResults.style.display = 'none';
+    return;
+  }
+
+  searchResults.innerHTML = matches.map(a => `
+    <div class="search-result-item" data-id="${a.id}">
+      <span class="search-result-dot" style="background:${genreMap[a.genre]?.color}"></span>
+      <span class="search-result-name">${a.name}</span>
+      <span class="search-result-genre">${genreMap[a.genre]?.name}</span>
+    </div>
+  `).join('');
+  searchResults.style.display = 'block';
+
+  searchResults.querySelectorAll('.search-result-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id;
+      searchResults.style.display = 'none';
+      searchInput.value = '';
+      focusOnArtist(id);
+    });
+  });
+});
+
+searchInput.addEventListener('blur', () => {
+  setTimeout(() => { searchResults.style.display = 'none'; }, 200);
+});
+
+function focusOnArtist(id) {
+  if (currentView !== 'artists') {
+    activeGenreFilter = null;
+    document.querySelectorAll('.legend-item').forEach(el => el.classList.remove('dimmed'));
+    document.querySelector('.view-btn[data-view="artists"]').click();
+    setTimeout(() => doFocus(id), 600);
+  } else {
+    doFocus(id);
+  }
+}
+
+function doFocus(id) {
+  const node = d3.selectAll('g g g').filter(d => d.id === id);
+  if (node.empty()) return;
+  const d = node.datum();
+  if (!d) return;
+
+  svg.transition().duration(800).call(
+    zoom.transform,
+    d3.zoomIdentity.translate(width/2, height/2).scale(1.5).translate(-d.x, -d.y)
+  );
+
+  // Flash effect
+  node.select('circle')
+    .transition().duration(200).attr('fill-opacity', 0.8)
+    .transition().duration(200).attr('fill-opacity', 0.2)
+    .transition().duration(200).attr('fill-opacity', 0.8)
+    .transition().duration(200).attr('fill-opacity', 0.2);
+
+  showInfoPanel(d);
+}
+
+// Tooltip
+function showTooltip(event, d) {
+  const tt = document.getElementById('tooltip');
+  const genre = genreMap[d.genre];
+  tt.innerHTML = `<div class="tt-name">${d.name}</div><div class="tt-genre">${genre?.name || ''} | ${d.years}</div>`;
+  tt.style.display = 'block';
+  tt.style.left = (event.pageX + 15) + 'px';
+  tt.style.top = (event.pageY - 10) + 'px';
+}
+
+function hideTooltip() {
+  document.getElementById('tooltip').style.display = 'none';
+}
+
+// Info Panel
+function showInfoPanel(d) {
+  selectedNode = d;
+  const panel = document.getElementById('info-panel');
+  const content = document.getElementById('panel-content');
+  const genre = genreMap[d.genre];
+
+  const influenced = data.influences.filter(i => {
+    const sid = typeof i.source === 'object' ? i.source.id : i.source;
+    return sid === d.id;
+  }).map(i => ({
+    artist: artistMap[typeof i.target === 'object' ? i.target.id : i.target],
+    type: i.type
+  })).filter(i => i.artist);
+
+  const influencedBy = data.influences.filter(i => {
+    const tid = typeof i.target === 'object' ? i.target.id : i.target;
+    return tid === d.id;
+  }).map(i => ({
+    artist: artistMap[typeof i.source === 'object' ? i.source.id : i.source],
+    type: i.type
+  })).filter(i => i.artist);
+
+  content.innerHTML = `
+    <div class="artist-name">${d.name}</div>
+    <div class="artist-years">${d.years}</div>
+    <div class="artist-genre" style="background:${genre?.color}33; color:${genre?.color}">${genre?.name}</div>
+    ${influencedBy.length > 0 ? `
+      <div class="connections-title">Influenced by</div>
+      <ul class="connection-list">
+        ${influencedBy.map(c => `
+          <li class="connection-item" data-id="${c.artist.id}">
+            <span class="conn-arrow">&larr;</span>
+            ${c.artist.name}
+            <span class="conn-type">${c.type}</span>
+          </li>
+        `).join('')}
+      </ul>
+    ` : ''}
+    ${influenced.length > 0 ? `
+      <div class="connections-title" style="margin-top:10px">Influenced</div>
+      <ul class="connection-list">
+        ${influenced.map(c => `
+          <li class="connection-item" data-id="${c.artist.id}">
+            <span class="conn-arrow">&rarr;</span>
+            ${c.artist.name}
+            <span class="conn-type">${c.type}</span>
+          </li>
+        `).join('')}
+      </ul>
+    ` : ''}
+  `;
+
+  panel.style.display = 'block';
+
+  content.querySelectorAll('.connection-item').forEach(item => {
+    item.addEventListener('click', () => {
+      focusOnArtist(item.dataset.id);
+    });
+  });
+}
+
+function hideInfoPanel() {
+  document.getElementById('info-panel').style.display = 'none';
+}
+
+document.getElementById('close-panel').addEventListener('click', (e) => {
+  e.stopPropagation();
+  hideInfoPanel();
+});
+
+// Responsive
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  svg.attr('width', w).attr('height', h);
+});
+</script>
+</body>
+</html>
