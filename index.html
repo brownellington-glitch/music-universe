@@ -8,7 +8,7 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    background: #0a0a1a;
+    background: #050510;
     color: #e0e0e0;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
     overflow: hidden;
@@ -23,113 +23,203 @@
     top: 0; left: 0;
   }
 
+  canvas#bg-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+  }
+
+  svg#graph {
+    position: absolute;
+    top: 0; left: 0;
+    z-index: 1;
+  }
+
   /* Header */
   #header {
     position: fixed;
     top: 0; left: 0; right: 0;
-    height: 56px;
-    background: linear-gradient(180deg, rgba(10,10,26,0.95) 0%, rgba(10,10,26,0.7) 100%);
-    backdrop-filter: blur(12px);
+    height: 52px;
+    background: linear-gradient(180deg, rgba(5,5,16,0.95) 0%, rgba(5,5,16,0.6) 100%);
+    backdrop-filter: blur(16px);
     display: flex;
     align-items: center;
-    padding: 0 24px;
+    padding: 0 20px;
     z-index: 100;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
   }
   #header h1 {
-    font-size: 18px;
-    font-weight: 600;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    font-size: 16px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #a855f7 50%, #ec4899 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    letter-spacing: 0.5px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
   }
   #header .subtitle {
-    font-size: 12px;
-    color: #666;
+    font-size: 11px;
+    color: #555;
     margin-left: 12px;
+    letter-spacing: 0.5px;
+  }
+  #header .stats {
+    margin-left: auto;
+    font-size: 11px;
+    color: #444;
+    letter-spacing: 0.3px;
   }
 
   /* Search */
   #search-container {
     position: fixed;
-    top: 10px;
+    top: 8px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 101;
   }
   #search-input {
-    width: 280px;
-    padding: 8px 16px 8px 36px;
-    background: rgba(30,30,60,0.9);
-    border: 1px solid rgba(255,255,255,0.1);
+    width: 260px;
+    padding: 7px 14px 7px 34px;
+    background: rgba(15,15,40,0.9);
+    border: 1px solid rgba(255,255,255,0.08);
     border-radius: 20px;
     color: #e0e0e0;
-    font-size: 14px;
+    font-size: 13px;
     outline: none;
-    backdrop-filter: blur(8px);
+    backdrop-filter: blur(12px);
     transition: all 0.3s;
   }
   #search-input:focus {
-    border-color: rgba(102,126,234,0.5);
-    box-shadow: 0 0 20px rgba(102,126,234,0.15);
-    width: 360px;
+    border-color: rgba(102,126,234,0.4);
+    box-shadow: 0 0 24px rgba(102,126,234,0.12);
+    width: 340px;
   }
   #search-icon {
     position: absolute;
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: #666;
-    font-size: 14px;
+    color: #555;
+    font-size: 13px;
   }
   #search-results {
     position: absolute;
-    top: 42px;
+    top: 40px;
     left: 0; right: 0;
-    background: rgba(20,20,45,0.95);
+    background: rgba(12,12,30,0.97);
     border-radius: 12px;
-    border: 1px solid rgba(255,255,255,0.1);
-    max-height: 300px;
+    border: 1px solid rgba(255,255,255,0.08);
+    max-height: 280px;
     overflow-y: auto;
     display: none;
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
   }
   .search-result-item {
-    padding: 10px 16px;
+    padding: 9px 14px;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 10px;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
     transition: background 0.2s;
   }
-  .search-result-item:hover { background: rgba(102,126,234,0.15); }
-  .search-result-dot {
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
+  .search-result-item:hover { background: rgba(102,126,234,0.12); }
+  .search-result-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .search-result-name { font-size: 13px; }
+  .search-result-genre { font-size: 10px; color: #666; margin-left: auto; }
+
+  /* Time Slider */
+  #time-controls {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(10,10,28,0.92);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 10px 20px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
   }
-  .search-result-name { font-size: 14px; }
-  .search-result-genre { font-size: 11px; color: #888; margin-left: auto; }
+  #time-controls label {
+    font-size: 11px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  #decade-slider {
+    width: 280px;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #4A90D9, #F5A623, #E74C3C, #2ECC71, #FF6B35, #00E5FF, #9B59B6, #FF4081);
+    outline: none;
+    cursor: pointer;
+  }
+  #decade-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 12px rgba(102,126,234,0.6), 0 0 4px rgba(0,0,0,0.4);
+    cursor: pointer;
+  }
+  #decade-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: #e0e0e0;
+    min-width: 60px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  #time-mode {
+    display: flex;
+    gap: 2px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .time-btn {
+    padding: 4px 10px;
+    background: transparent;
+    border: none;
+    color: #666;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .time-btn.active {
+    background: rgba(102,126,234,0.3);
+    color: #fff;
+  }
 
   /* Controls */
   #controls {
     position: fixed;
-    top: 70px;
-    right: 16px;
+    top: 62px;
+    right: 12px;
     z-index: 100;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
   .control-btn {
-    width: 40px; height: 40px;
-    background: rgba(30,30,60,0.8);
-    border: 1px solid rgba(255,255,255,0.08);
+    width: 36px; height: 36px;
+    background: rgba(15,15,40,0.85);
+    border: 1px solid rgba(255,255,255,0.06);
     border-radius: 10px;
-    color: #aaa;
-    font-size: 18px;
+    color: #888;
+    font-size: 16px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -137,28 +227,28 @@
     transition: all 0.2s;
     backdrop-filter: blur(8px);
   }
-  .control-btn:hover { background: rgba(102,126,234,0.3); color: #fff; }
+  .control-btn:hover { background: rgba(102,126,234,0.25); color: #fff; }
 
-  /* View Mode Toggle */
+  /* View Toggle */
   #view-toggle {
     position: fixed;
-    top: 70px;
-    left: 16px;
+    top: 62px;
+    left: 12px;
     z-index: 100;
     display: flex;
-    gap: 4px;
-    background: rgba(30,30,60,0.8);
+    gap: 2px;
+    background: rgba(15,15,40,0.85);
     border-radius: 10px;
-    padding: 4px;
-    border: 1px solid rgba(255,255,255,0.08);
+    padding: 3px;
+    border: 1px solid rgba(255,255,255,0.06);
     backdrop-filter: blur(8px);
   }
   .view-btn {
-    padding: 6px 14px;
+    padding: 5px 12px;
     background: transparent;
     border: none;
-    color: #888;
-    font-size: 12px;
+    color: #666;
+    font-size: 11px;
     cursor: pointer;
     border-radius: 8px;
     transition: all 0.2s;
@@ -171,38 +261,39 @@
   /* Genre Legend */
   #genre-legend {
     position: fixed;
-    bottom: 16px;
-    left: 16px;
+    bottom: 72px;
+    left: 12px;
     z-index: 100;
-    background: rgba(15,15,35,0.9);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(8,8,22,0.92);
+    border: 1px solid rgba(255,255,255,0.06);
     border-radius: 12px;
-    padding: 12px 16px;
-    backdrop-filter: blur(12px);
-    max-height: 300px;
+    padding: 10px 14px;
+    backdrop-filter: blur(16px);
+    max-height: 260px;
     overflow-y: auto;
-    max-width: 220px;
+    max-width: 200px;
   }
   #genre-legend h3 {
-    font-size: 11px;
+    font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    color: #666;
-    margin-bottom: 10px;
+    color: #555;
+    margin-bottom: 8px;
   }
   .legend-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 3px 0;
+    gap: 7px;
+    padding: 2px 0;
     cursor: pointer;
     transition: opacity 0.2s;
-    font-size: 12px;
+    font-size: 11px;
+    color: #aaa;
   }
   .legend-item:hover { opacity: 0.8; }
-  .legend-item.dimmed { opacity: 0.3; }
+  .legend-item.dimmed { opacity: 0.2; }
   .legend-dot {
-    width: 10px; height: 10px;
+    width: 8px; height: 8px;
     border-radius: 50%;
     flex-shrink: 0;
   }
@@ -210,119 +301,108 @@
   /* Info Panel */
   #info-panel {
     position: fixed;
-    bottom: 16px;
-    right: 16px;
+    bottom: 72px;
+    right: 12px;
     z-index: 100;
-    background: rgba(15,15,35,0.95);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(8,8,22,0.95);
+    border: 1px solid rgba(255,255,255,0.06);
     border-radius: 14px;
-    padding: 20px;
-    width: 300px;
-    backdrop-filter: blur(12px);
+    padding: 18px;
+    width: 280px;
+    backdrop-filter: blur(16px);
     display: none;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
   }
   #info-panel .close-btn {
     position: absolute;
     top: 8px;
-    right: 12px;
+    right: 10px;
     background: none;
     border: none;
-    color: #666;
-    font-size: 20px;
+    color: #555;
+    font-size: 18px;
     cursor: pointer;
   }
   #info-panel .artist-name {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 700;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   #info-panel .artist-years {
-    font-size: 13px;
-    color: #888;
-    margin-bottom: 10px;
-  }
-  #info-panel .artist-genre {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 12px;
     font-size: 12px;
-    font-weight: 500;
-    margin-bottom: 14px;
-  }
-  #info-panel .connections-title {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     color: #666;
     margin-bottom: 8px;
   }
+  #info-panel .artist-genre {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  #info-panel .connections-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #555;
+    margin-bottom: 6px;
+  }
   #info-panel .connection-list {
     list-style: none;
-    max-height: 180px;
+    max-height: 150px;
     overflow-y: auto;
   }
   #info-panel .connection-item {
-    padding: 5px 0;
-    font-size: 13px;
+    padding: 4px 0;
+    font-size: 12px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     cursor: pointer;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
     transition: color 0.2s;
   }
   #info-panel .connection-item:hover { color: #667eea; }
-  .conn-arrow { font-size: 10px; color: #555; }
-  .conn-type {
-    font-size: 10px;
-    color: #555;
-    margin-left: auto;
-    font-style: italic;
-  }
-
-  /* Stats */
-  #stats {
-    position: fixed;
-    top: 10px;
-    right: 16px;
-    z-index: 101;
-    font-size: 11px;
-    color: #555;
-  }
+  .conn-arrow { font-size: 10px; color: #444; }
+  .conn-type { font-size: 9px; color: #444; margin-left: auto; font-style: italic; }
 
   /* Tooltip */
   .tooltip {
     position: absolute;
-    background: rgba(20,20,45,0.95);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(12,12,30,0.96);
+    border: 1px solid rgba(255,255,255,0.1);
     border-radius: 8px;
     padding: 8px 12px;
-    font-size: 13px;
+    font-size: 12px;
     pointer-events: none;
     z-index: 200;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
     white-space: nowrap;
   }
-  .tooltip .tt-name { font-weight: 600; }
-  .tooltip .tt-genre { font-size: 11px; color: #888; }
+  .tooltip .tt-name { font-weight: 600; font-size: 13px; }
+  .tooltip .tt-genre { font-size: 10px; color: #888; margin-top: 2px; }
 
-  /* Link styles */
   .link-direct { stroke-dasharray: none; }
   .link-inspiration { stroke-dasharray: 6 4; }
 
-  /* Scrollbar */
-  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar { width: 3px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
 </style>
 </head>
 <body>
 
+<div id="graph-container">
+  <canvas id="bg-canvas"></canvas>
+  <svg id="graph"></svg>
+</div>
+
 <div id="header">
   <h1>Music Universe</h1>
   <span class="subtitle">Interactive Artist Influence Map</span>
+  <span class="stats" id="stats"></span>
 </div>
 
 <div id="search-container">
@@ -330,8 +410,6 @@
   <input type="text" id="search-input" placeholder="Search artists or genres...">
   <div id="search-results"></div>
 </div>
-
-<div id="stats"></div>
 
 <div id="view-toggle">
   <button class="view-btn active" data-view="artists">Artists</button>
@@ -351,60 +429,110 @@
   <div id="panel-content"></div>
 </div>
 
-<div id="graph-container">
-  <svg id="graph"></svg>
+<div id="time-controls">
+  <label>Era</label>
+  <div id="time-mode">
+    <button class="time-btn active" data-mode="all">All</button>
+    <button class="time-btn" data-mode="filter">Filter</button>
+    <button class="time-btn" data-mode="cumulative">Up to</button>
+  </div>
+  <input type="range" id="decade-slider" min="1900" max="2020" step="10" value="2020">
+  <span id="decade-label">All Eras</span>
 </div>
 
 <div class="tooltip" id="tooltip" style="display:none"></div>
 
 <script>
-const width = window.innerWidth;
-const height = window.innerHeight;
+const W = window.innerWidth;
+const H = window.innerHeight;
 
-const svg = d3.select('#graph')
-  .attr('width', width)
-  .attr('height', height);
+// ========== STARFIELD BACKGROUND ==========
+const bgCanvas = document.getElementById('bg-canvas');
+bgCanvas.width = W;
+bgCanvas.height = H;
+const bgCtx = bgCanvas.getContext('2d');
 
+function drawStarfield() {
+  bgCtx.fillStyle = '#050510';
+  bgCtx.fillRect(0, 0, W, H);
+  // Stars
+  for (let i = 0; i < 600; i++) {
+    const x = Math.random() * W;
+    const y = Math.random() * H;
+    const r = Math.random() * 1.2;
+    const alpha = Math.random() * 0.6 + 0.1;
+    bgCtx.beginPath();
+    bgCtx.arc(x, y, r, 0, Math.PI * 2);
+    bgCtx.fillStyle = `rgba(200,210,255,${alpha})`;
+    bgCtx.fill();
+  }
+  // Subtle nebula clouds
+  const nebulae = [
+    { x: W * 0.2, y: H * 0.3, r: 300, color: '102,126,234' },
+    { x: W * 0.7, y: H * 0.6, r: 250, color: '168,85,247' },
+    { x: W * 0.5, y: H * 0.15, r: 200, color: '236,72,153' },
+    { x: W * 0.85, y: H * 0.2, r: 180, color: '46,204,113' },
+    { x: W * 0.15, y: H * 0.75, r: 220, color: '255,107,53' },
+  ];
+  nebulae.forEach(n => {
+    const grad = bgCtx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+    grad.addColorStop(0, `rgba(${n.color},0.06)`);
+    grad.addColorStop(0.5, `rgba(${n.color},0.02)`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    bgCtx.fillStyle = grad;
+    bgCtx.fillRect(0, 0, W, H);
+  });
+}
+drawStarfield();
+
+// ========== SVG SETUP ==========
+const svg = d3.select('#graph').attr('width', W).attr('height', H);
 const g = svg.append('g');
 
+// Heatmap layer (drawn behind everything)
+const heatmapLayer = g.append('g').attr('class', 'heatmap-layer');
+const linksLayer = g.append('g').attr('class', 'links-layer');
+const nodesLayer = g.append('g').attr('class', 'nodes-layer');
+
 const zoom = d3.zoom()
-  .scaleExtent([0.2, 5])
+  .scaleExtent([0.15, 6])
   .on('zoom', (event) => {
     g.attr('transform', event.transform);
   });
-
 svg.call(zoom);
 
 let data, genreMap, artistMap;
 let currentView = 'artists';
 let activeGenreFilter = null;
 let selectedNode = null;
+let timeMode = 'all';
+let currentDecade = 2020;
+let currentSimulation = null;
 
-// Load data
+// ========== LOAD DATA ==========
 fetch('data.json').then(r => r.json()).then(rawData => {
   data = rawData;
   genreMap = {};
   data.genres.forEach(g => genreMap[g.id] = g);
   artistMap = {};
   data.artists.forEach(a => artistMap[a.id] = a);
-
-  // Filter out influences referencing missing artists
   data.influences = data.influences.filter(i => artistMap[i.source] && artistMap[i.target]);
 
   document.getElementById('stats').textContent =
-    `${data.artists.length} artists | ${data.influences.length} connections | ${data.genres.length} genres`;
+    `${data.artists.length} artists  |  ${data.influences.length} connections  |  ${data.genres.length} genres`;
 
   buildLegend();
   renderArtistView();
 });
 
+// ========== LEGEND ==========
 function buildLegend() {
   const legend = document.getElementById('genre-legend');
   legend.innerHTML = '<h3>Genres</h3>';
   data.genres.forEach(g => {
     const item = document.createElement('div');
     item.className = 'legend-item';
-    item.innerHTML = `<span class="legend-dot" style="background:${g.color}"></span>${g.name}`;
+    item.innerHTML = `<span class="legend-dot" style="background:${g.color}; box-shadow: 0 0 6px ${g.color}44"></span>${g.name}`;
     item.addEventListener('click', () => toggleGenreFilter(g.id));
     legend.appendChild(item);
   });
@@ -424,90 +552,210 @@ function toggleGenreFilter(genreId) {
   else renderGenreView();
 }
 
+// ========== TIME FILTERING ==========
+function getFilteredData() {
+  let artists = [...data.artists];
+  if (timeMode === 'filter') {
+    artists = artists.filter(a => {
+      const decade = Math.floor(a.startYear / 10) * 10;
+      return decade === currentDecade;
+    });
+  } else if (timeMode === 'cumulative') {
+    artists = artists.filter(a => a.startYear <= currentDecade + 9);
+  }
+
+  const artistIds = new Set(artists.map(a => a.id));
+  const influences = data.influences.filter(i => artistIds.has(i.source) && artistIds.has(i.target));
+  return { artists, influences };
+}
+
+// ========== HEATMAP ==========
+function drawHeatmap(nodes) {
+  heatmapLayer.selectAll('*').remove();
+
+  // Group nodes by genre for clustering heatmap
+  const genreGroups = {};
+  nodes.forEach(n => {
+    if (!genreGroups[n.genre]) genreGroups[n.genre] = [];
+    genreGroups[n.genre].push(n);
+  });
+
+  Object.entries(genreGroups).forEach(([genreId, gNodes]) => {
+    if (gNodes.length < 2) return;
+    const genre = genreMap[genreId];
+    if (!genre) return;
+
+    const cx = d3.mean(gNodes, d => d.x);
+    const cy = d3.mean(gNodes, d => d.y);
+    // Compute spread
+    const spread = Math.max(80, d3.max(gNodes, d =>
+      Math.sqrt((d.x - cx) ** 2 + (d.y - cy) ** 2)
+    ) * 1.3);
+
+    const defs = heatmapLayer.append('defs');
+    const radGrad = defs.append('radialGradient')
+      .attr('id', `heatmap-${genreId}`);
+    radGrad.append('stop').attr('offset', '0%').attr('stop-color', genre.color).attr('stop-opacity', 0.12);
+    radGrad.append('stop').attr('offset', '40%').attr('stop-color', genre.color).attr('stop-opacity', 0.06);
+    radGrad.append('stop').attr('offset', '100%').attr('stop-color', genre.color).attr('stop-opacity', 0);
+
+    heatmapLayer.append('ellipse')
+      .attr('cx', cx)
+      .attr('cy', cy)
+      .attr('rx', spread)
+      .attr('ry', spread * 0.8)
+      .attr('fill', `url(#heatmap-${genreId})`)
+      .attr('transform', `rotate(${Math.random() * 30 - 15}, ${cx}, ${cy})`);
+
+    // Topographic contour rings
+    for (let ring = 0; ring < 3; ring++) {
+      const ringR = spread * (0.4 + ring * 0.25);
+      heatmapLayer.append('ellipse')
+        .attr('cx', cx)
+        .attr('cy', cy)
+        .attr('rx', ringR)
+        .attr('ry', ringR * 0.8)
+        .attr('fill', 'none')
+        .attr('stroke', genre.color)
+        .attr('stroke-opacity', 0.06 - ring * 0.015)
+        .attr('stroke-width', 0.8)
+        .attr('transform', `rotate(${Math.random() * 30 - 15}, ${cx}, ${cy})`);
+    }
+
+    // Genre label in center of cluster
+    if (gNodes.length >= 3) {
+      heatmapLayer.append('text')
+        .attr('x', cx)
+        .attr('y', cy - spread * 0.55)
+        .attr('text-anchor', 'middle')
+        .attr('fill', genre.color)
+        .attr('fill-opacity', 0.25)
+        .attr('font-size', Math.min(16, 8 + gNodes.length))
+        .attr('font-weight', '700')
+        .attr('letter-spacing', '2px')
+        .text(genre.name.toUpperCase());
+    }
+  });
+}
+
 // ========== ARTIST VIEW ==========
 function renderArtistView() {
-  g.selectAll('*').remove();
+  heatmapLayer.selectAll('*').remove();
+  linksLayer.selectAll('*').remove();
+  nodesLayer.selectAll('*').remove();
   currentView = 'artists';
+  if (currentSimulation) currentSimulation.stop();
 
-  const nodes = data.artists.map(a => ({...a}));
+  const filtered = getFilteredData();
+  let nodes = filtered.artists.map(a => ({...a}));
   const nodeById = {};
   nodes.forEach(n => nodeById[n.id] = n);
 
-  let links = data.influences
+  let links = filtered.influences
     .filter(i => nodeById[i.source] && nodeById[i.target])
     .map(i => ({source: i.source, target: i.target, type: i.type}));
 
   // Apply genre filter
   if (activeGenreFilter) {
     const relevantIds = new Set(nodes.filter(n => n.genre === activeGenreFilter).map(n => n.id));
-    // Also include artists connected to filtered genre
     links.forEach(l => {
       const sid = typeof l.source === 'object' ? l.source.id : l.source;
       const tid = typeof l.target === 'object' ? l.target.id : l.target;
       if (relevantIds.has(sid)) relevantIds.add(tid);
       if (relevantIds.has(tid)) relevantIds.add(sid);
     });
-    const filteredNodes = nodes.filter(n => relevantIds.has(n.id));
-    const filteredIds = new Set(filteredNodes.map(n => n.id));
+    nodes = nodes.filter(n => relevantIds.has(n.id));
+    const filteredIds = new Set(nodes.map(n => n.id));
     links = links.filter(l => {
       const sid = typeof l.source === 'object' ? l.source.id : l.source;
       const tid = typeof l.target === 'object' ? l.target.id : l.target;
       return filteredIds.has(sid) && filteredIds.has(tid);
     });
-    renderForceGraph(filteredNodes, links);
-  } else {
-    renderForceGraph(nodes, links);
   }
+
+  renderForceGraph(nodes, links);
 }
 
+// ========== FORCE GRAPH ==========
 function renderForceGraph(nodes, links) {
-  g.selectAll('*').remove();
+  heatmapLayer.selectAll('*').remove();
+  linksLayer.selectAll('*').remove();
+  nodesLayer.selectAll('*').remove();
 
-  // Defs for glow
-  const defs = g.append('defs');
-  const filter = defs.append('filter').attr('id', 'glow');
-  filter.append('feGaussianBlur').attr('stdDeviation', '3').attr('result', 'coloredBlur');
-  const feMerge = filter.append('feMerge');
-  feMerge.append('feMergeNode').attr('in', 'coloredBlur');
-  feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+  const defs = svg.select('defs').empty() ? svg.append('defs') : svg.select('defs');
+  defs.selectAll('*').remove();
+
+  // Glow filter - outer
+  const glowOuter = defs.append('filter').attr('id', 'glow-outer').attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%');
+  glowOuter.append('feGaussianBlur').attr('stdDeviation', '6').attr('result', 'blur');
+  const feMerge1 = glowOuter.append('feMerge');
+  feMerge1.append('feMergeNode').attr('in', 'blur');
+  feMerge1.append('feMergeNode').attr('in', 'SourceGraphic');
+
+  // Glow filter - inner
+  const glowInner = defs.append('filter').attr('id', 'glow-inner').attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%');
+  glowInner.append('feGaussianBlur').attr('stdDeviation', '3').attr('result', 'blur');
+  const feMerge2 = glowInner.append('feMerge');
+  feMerge2.append('feMergeNode').attr('in', 'blur');
+  feMerge2.append('feMergeNode').attr('in', 'SourceGraphic');
 
   // Arrow markers
-  defs.selectAll('marker')
-    .data(['direct', 'inspiration'])
-    .join('marker')
-    .attr('id', d => `arrow-${d}`)
-    .attr('viewBox', '0 -5 10 10')
-    .attr('refX', 20)
-    .attr('refY', 0)
-    .attr('markerWidth', 6)
-    .attr('markerHeight', 6)
-    .attr('orient', 'auto')
-    .append('path')
-    .attr('d', 'M0,-4L8,0L0,4')
-    .attr('fill', d => d === 'direct' ? 'rgba(255,255,255,0.25)' : 'rgba(255,255,255,0.12)');
+  ['direct', 'inspiration'].forEach(type => {
+    defs.append('marker')
+      .attr('id', `arrow-${type}`)
+      .attr('viewBox', '0 -5 10 10')
+      .attr('refX', 22)
+      .attr('refY', 0)
+      .attr('markerWidth', 5)
+      .attr('markerHeight', 5)
+      .attr('orient', 'auto')
+      .append('path')
+      .attr('d', 'M0,-3L7,0L0,3')
+      .attr('fill', type === 'direct' ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.08)');
+  });
+
+  // Genre-based clustering force
+  const genreCenters = {};
+  const genreIds = [...new Set(nodes.map(n => n.genre))];
+  const cols = Math.ceil(Math.sqrt(genreIds.length));
+  genreIds.forEach((gid, i) => {
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    genreCenters[gid] = {
+      x: W * 0.2 + (col / (cols - 1 || 1)) * W * 0.6,
+      y: H * 0.2 + (row / (Math.ceil(genreIds.length / cols) - 1 || 1)) * H * 0.6
+    };
+  });
 
   const simulation = d3.forceSimulation(nodes)
-    .force('link', d3.forceLink(links).id(d => d.id).distance(100))
-    .force('charge', d3.forceManyBody().strength(-300))
-    .force('center', d3.forceCenter(width / 2, height / 2))
-    .force('collision', d3.forceCollide().radius(d => getRadius(d) + 8));
+    .force('link', d3.forceLink(links).id(d => d.id).distance(60).strength(0.4))
+    .force('charge', d3.forceManyBody().strength(-180))
+    .force('center', d3.forceCenter(W / 2, H / 2).strength(0.05))
+    .force('collision', d3.forceCollide().radius(d => getRadius(d) + 6))
+    .force('cluster', alpha => {
+      nodes.forEach(n => {
+        const center = genreCenters[n.genre];
+        if (center) {
+          n.vx += (center.x - n.x) * alpha * 0.08;
+          n.vy += (center.y - n.y) * alpha * 0.08;
+        }
+      });
+    });
 
-  const link = g.append('g')
-    .selectAll('line')
+  currentSimulation = simulation;
+
+  const link = linksLayer.selectAll('line')
     .data(links)
     .join('line')
-    .attr('stroke', d => {
-      const sourceGenre = (typeof d.source === 'object' ? d.source : nodeById(d.source))?.genre;
-      return 'rgba(255,255,255,0.08)';
-    })
-    .attr('stroke-width', d => d.type === 'direct' ? 1.5 : 0.8)
+    .attr('stroke', 'rgba(255,255,255,0.05)')
+    .attr('stroke-width', d => d.type === 'direct' ? 1.2 : 0.6)
     .attr('class', d => `link-${d.type}`)
     .attr('marker-end', d => `url(#arrow-${d.type})`);
 
-  const nodeGroup = g.append('g')
-    .selectAll('g')
+  const nodeGroup = nodesLayer.selectAll('g')
     .data(nodes)
     .join('g')
+    .style('cursor', 'pointer')
     .call(d3.drag()
       .on('start', (event, d) => {
         if (!event.active) simulation.alphaTarget(0.3).restart();
@@ -520,24 +768,43 @@ function renderForceGraph(nodes, links) {
       })
     );
 
+  // Outer glow ring
   nodeGroup.append('circle')
-    .attr('r', d => getRadius(d))
+    .attr('r', d => getRadius(d) + 4)
     .attr('fill', d => genreMap[d.genre]?.color || '#666')
-    .attr('stroke', d => genreMap[d.genre]?.color || '#666')
-    .attr('stroke-width', 2)
-    .attr('fill-opacity', 0.2)
-    .attr('stroke-opacity', 0.8)
-    .style('filter', 'url(#glow)')
-    .style('cursor', 'pointer');
+    .attr('fill-opacity', 0.08)
+    .style('filter', 'url(#glow-outer)');
 
+  // Main node
+  nodeGroup.append('circle')
+    .attr('class', 'main-circle')
+    .attr('r', d => getRadius(d))
+    .attr('fill', d => {
+      const c = genreMap[d.genre]?.color || '#666';
+      return c;
+    })
+    .attr('fill-opacity', d => d.importance >= 10 ? 0.6 : 0.35)
+    .attr('stroke', d => genreMap[d.genre]?.color || '#666')
+    .attr('stroke-width', d => d.importance >= 10 ? 2 : 1.2)
+    .attr('stroke-opacity', 0.9)
+    .style('filter', 'url(#glow-inner)');
+
+  // Bright center dot for important artists
+  nodeGroup.filter(d => d.importance >= 10).append('circle')
+    .attr('r', 2.5)
+    .attr('fill', '#fff')
+    .attr('fill-opacity', 0.8);
+
+  // Labels
   nodeGroup.append('text')
     .text(d => d.name)
     .attr('text-anchor', 'middle')
-    .attr('dy', d => getRadius(d) + 14)
-    .attr('fill', '#aaa')
-    .attr('font-size', d => d.importance >= 10 ? '11px' : '9px')
-    .attr('font-weight', d => d.importance >= 10 ? '500' : '400')
-    .style('pointer-events', 'none');
+    .attr('dy', d => getRadius(d) + 13)
+    .attr('fill', d => d.importance >= 10 ? '#ccc' : '#777')
+    .attr('font-size', d => d.importance >= 10 ? '10px' : '8px')
+    .attr('font-weight', d => d.importance >= 10 ? '600' : '400')
+    .style('pointer-events', 'none')
+    .style('text-shadow', '0 0 8px rgba(0,0,0,0.8), 0 0 4px rgba(0,0,0,0.9)');
 
   // Interactions
   nodeGroup.on('mouseover', function(event, d) {
@@ -558,6 +825,7 @@ function renderForceGraph(nodes, links) {
     selectedNode = null;
   });
 
+  let tickCount = 0;
   simulation.on('tick', () => {
     link
       .attr('x1', d => d.source.x)
@@ -565,24 +833,30 @@ function renderForceGraph(nodes, links) {
       .attr('x2', d => d.target.x)
       .attr('y2', d => d.target.y);
     nodeGroup.attr('transform', d => `translate(${d.x},${d.y})`);
+
+    tickCount++;
+    if (tickCount % 20 === 0 || tickCount === 1) {
+      drawHeatmap(nodes);
+    }
   });
 
-  // Center the view
   setTimeout(() => {
     svg.transition().duration(800).call(
       zoom.transform,
-      d3.zoomIdentity.translate(width / 2, height / 2).scale(0.8).translate(-width / 2, -height / 2)
+      d3.zoomIdentity.translate(W / 2, H / 2).scale(0.75).translate(-W / 2, -H / 2)
     );
-  }, 500);
+  }, 300);
 }
 
 function getRadius(d) {
-  return d.importance >= 10 ? 14 : d.importance >= 9 ? 10 : 7;
+  if (d.importance >= 10) return 12;
+  if (d.importance >= 9) return 9;
+  if (d.importance >= 8) return 7;
+  return 5;
 }
 
 function highlightConnections(d, nodes, links, linkSel, nodeSel) {
-  const connectedIds = new Set();
-  connectedIds.add(d.id);
+  const connectedIds = new Set([d.id]);
   links.forEach(l => {
     const sid = typeof l.source === 'object' ? l.source.id : l.source;
     const tid = typeof l.target === 'object' ? l.target.id : l.target;
@@ -593,96 +867,100 @@ function highlightConnections(d, nodes, links, linkSel, nodeSel) {
   linkSel.attr('stroke-opacity', l => {
     const sid = typeof l.source === 'object' ? l.source.id : l.source;
     const tid = typeof l.target === 'object' ? l.target.id : l.target;
-    return (sid === d.id || tid === d.id) ? 0.6 : 0.03;
+    return (sid === d.id || tid === d.id) ? 0.7 : 0.02;
   }).attr('stroke', l => {
     const sid = typeof l.source === 'object' ? l.source.id : l.source;
     const tid = typeof l.target === 'object' ? l.target.id : l.target;
     if (sid === d.id || tid === d.id) {
-      return l.type === 'direct' ? '#667eea' : '#9b59b6';
+      const color = genreMap[d.genre]?.color || '#667eea';
+      return color;
     }
-    return 'rgba(255,255,255,0.08)';
+    return 'rgba(255,255,255,0.05)';
   }).attr('stroke-width', l => {
     const sid = typeof l.source === 'object' ? l.source.id : l.source;
     const tid = typeof l.target === 'object' ? l.target.id : l.target;
     return (sid === d.id || tid === d.id) ? 2.5 : 0.5;
   });
 
-  nodeSel.select('circle')
-    .attr('fill-opacity', n => connectedIds.has(n.id) ? 0.5 : 0.05)
-    .attr('stroke-opacity', n => connectedIds.has(n.id) ? 1 : 0.15);
+  nodeSel.select('.main-circle')
+    .attr('fill-opacity', n => connectedIds.has(n.id) ? 0.7 : 0.05)
+    .attr('stroke-opacity', n => connectedIds.has(n.id) ? 1 : 0.1);
   nodeSel.select('text')
-    .attr('fill-opacity', n => connectedIds.has(n.id) ? 1 : 0.15);
+    .attr('fill-opacity', n => connectedIds.has(n.id) ? 1 : 0.1);
 }
 
 function resetHighlight(linkSel, nodeSel) {
   linkSel
-    .attr('stroke', 'rgba(255,255,255,0.08)')
+    .attr('stroke', 'rgba(255,255,255,0.05)')
     .attr('stroke-opacity', 1)
-    .attr('stroke-width', d => d.type === 'direct' ? 1.5 : 0.8);
-  nodeSel.select('circle')
-    .attr('fill-opacity', 0.2)
-    .attr('stroke-opacity', 0.8);
+    .attr('stroke-width', d => d.type === 'direct' ? 1.2 : 0.6);
+  nodeSel.select('.main-circle')
+    .attr('fill-opacity', d => d.importance >= 10 ? 0.6 : 0.35)
+    .attr('stroke-opacity', 0.9);
   nodeSel.select('text')
     .attr('fill-opacity', 1);
 }
 
 // ========== GENRE VIEW ==========
 function renderGenreView() {
-  g.selectAll('*').remove();
+  heatmapLayer.selectAll('*').remove();
+  linksLayer.selectAll('*').remove();
+  nodesLayer.selectAll('*').remove();
   currentView = 'genres';
+  if (currentSimulation) currentSimulation.stop();
 
-  const nodes = data.genres.map(g => ({...g, radius: 30}));
-  const nodeById = {};
-  nodes.forEach(n => nodeById[n.id] = n);
+  const nodes = data.genres.map(g => ({...g}));
+  const nodeByIdG = {};
+  nodes.forEach(n => nodeByIdG[n.id] = n);
 
   const links = data.genreEvolution
-    .filter(e => nodeById[e.from] && nodeById[e.to])
+    .filter(e => nodeByIdG[e.from] && nodeByIdG[e.to])
     .map(e => ({source: e.from, target: e.to}));
 
-  // Count artists per genre
   const genreCounts = {};
-  data.artists.forEach(a => {
-    genreCounts[a.genre] = (genreCounts[a.genre] || 0) + 1;
-  });
-  nodes.forEach(n => n.radius = 20 + (genreCounts[n.id] || 0) * 4);
+  data.artists.forEach(a => { genreCounts[a.genre] = (genreCounts[a.genre] || 0) + 1; });
+  nodes.forEach(n => n.radius = 18 + (genreCounts[n.id] || 0) * 3.5);
 
-  const defs = g.append('defs');
-  const filter = defs.append('filter').attr('id', 'glow2');
-  filter.append('feGaussianBlur').attr('stdDeviation', '4').attr('result', 'coloredBlur');
-  const feMerge = filter.append('feMerge');
-  feMerge.append('feMergeNode').attr('in', 'coloredBlur');
-  feMerge.append('feMergeNode').attr('in', 'SourceGraphic');
+  const defs = svg.select('defs').empty() ? svg.append('defs') : svg.select('defs');
+  defs.selectAll('*').remove();
+
+  const glowF = defs.append('filter').attr('id', 'glow-genre').attr('x', '-50%').attr('y', '-50%').attr('width', '200%').attr('height', '200%');
+  glowF.append('feGaussianBlur').attr('stdDeviation', '5').attr('result', 'blur');
+  const fm = glowF.append('feMerge');
+  fm.append('feMergeNode').attr('in', 'blur');
+  fm.append('feMergeNode').attr('in', 'SourceGraphic');
 
   defs.append('marker')
     .attr('id', 'genre-arrow')
     .attr('viewBox', '0 -5 10 10')
-    .attr('refX', 30)
+    .attr('refX', 28)
     .attr('refY', 0)
-    .attr('markerWidth', 8)
-    .attr('markerHeight', 8)
+    .attr('markerWidth', 7)
+    .attr('markerHeight', 7)
     .attr('orient', 'auto')
     .append('path')
-    .attr('d', 'M0,-4L8,0L0,4')
-    .attr('fill', 'rgba(255,255,255,0.3)');
+    .attr('d', 'M0,-3L7,0L0,3')
+    .attr('fill', 'rgba(255,255,255,0.25)');
 
   const simulation = d3.forceSimulation(nodes)
-    .force('link', d3.forceLink(links).id(d => d.id).distance(180))
-    .force('charge', d3.forceManyBody().strength(-800))
-    .force('center', d3.forceCenter(width / 2, height / 2))
-    .force('collision', d3.forceCollide().radius(d => d.radius + 20));
+    .force('link', d3.forceLink(links).id(d => d.id).distance(160))
+    .force('charge', d3.forceManyBody().strength(-600))
+    .force('center', d3.forceCenter(W / 2, H / 2))
+    .force('collision', d3.forceCollide().radius(d => d.radius + 16));
 
-  const link = g.append('g')
-    .selectAll('line')
+  currentSimulation = simulation;
+
+  const link = linksLayer.selectAll('line')
     .data(links)
     .join('line')
-    .attr('stroke', 'rgba(255,255,255,0.15)')
-    .attr('stroke-width', 2)
+    .attr('stroke', 'rgba(255,255,255,0.1)')
+    .attr('stroke-width', 1.5)
     .attr('marker-end', 'url(#genre-arrow)');
 
-  const nodeGroup = g.append('g')
-    .selectAll('g')
+  const nodeGroup = nodesLayer.selectAll('g')
     .data(nodes)
     .join('g')
+    .style('cursor', 'pointer')
     .call(d3.drag()
       .on('start', (event, d) => {
         if (!event.active) simulation.alphaTarget(0.3).restart();
@@ -695,31 +973,38 @@ function renderGenreView() {
       })
     );
 
+  // Outer glow
+  nodeGroup.append('circle')
+    .attr('r', d => d.radius + 8)
+    .attr('fill', d => d.color)
+    .attr('fill-opacity', 0.08)
+    .style('filter', 'url(#glow-genre)');
+
   nodeGroup.append('circle')
     .attr('r', d => d.radius)
     .attr('fill', d => d.color)
-    .attr('fill-opacity', 0.15)
+    .attr('fill-opacity', 0.12)
     .attr('stroke', d => d.color)
-    .attr('stroke-width', 2.5)
-    .attr('stroke-opacity', 0.7)
-    .style('filter', 'url(#glow2)')
-    .style('cursor', 'pointer');
+    .attr('stroke-width', 2)
+    .attr('stroke-opacity', 0.6)
+    .style('filter', 'url(#glow-genre)');
 
   nodeGroup.append('text')
     .text(d => d.name)
     .attr('text-anchor', 'middle')
-    .attr('dy', 4)
+    .attr('dy', 3)
     .attr('fill', '#e0e0e0')
-    .attr('font-size', '12px')
-    .attr('font-weight', '600')
-    .style('pointer-events', 'none');
+    .attr('font-size', '11px')
+    .attr('font-weight', '700')
+    .style('pointer-events', 'none')
+    .style('text-shadow', '0 0 8px rgba(0,0,0,0.8)');
 
   nodeGroup.append('text')
     .text(d => `${d.era} | ${genreCounts[d.id] || 0} artists`)
     .attr('text-anchor', 'middle')
-    .attr('dy', 18)
-    .attr('fill', '#888')
-    .attr('font-size', '9px')
+    .attr('dy', 16)
+    .attr('fill', '#777')
+    .attr('font-size', '8px')
     .style('pointer-events', 'none');
 
   nodeGroup.on('click', function(event, d) {
@@ -744,23 +1029,20 @@ function renderGenreView() {
 
   simulation.on('tick', () => {
     link
-      .attr('x1', d => d.source.x)
-      .attr('y1', d => d.source.y)
-      .attr('x2', d => d.target.x)
-      .attr('y2', d => d.target.y);
+      .attr('x1', d => d.source.x).attr('y1', d => d.source.y)
+      .attr('x2', d => d.target.x).attr('y2', d => d.target.y);
     nodeGroup.attr('transform', d => `translate(${d.x},${d.y})`);
   });
 }
 
-// ========== UI INTERACTIONS ==========
+// ========== UI ==========
 
 // View toggle
 document.querySelectorAll('.view-btn').forEach(btn => {
   btn.addEventListener('click', function() {
     document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
     this.classList.add('active');
-    const view = this.dataset.view;
-    if (view === 'artists') renderArtistView();
+    if (this.dataset.view === 'artists') renderArtistView();
     else renderGenreView();
   });
 });
@@ -780,30 +1062,60 @@ document.getElementById('zoom-reset').addEventListener('click', () => {
   else renderGenreView();
 });
 
+// Time controls
+const decadeSlider = document.getElementById('decade-slider');
+const decadeLabel = document.getElementById('decade-label');
+
+document.querySelectorAll('.time-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    timeMode = this.dataset.mode;
+    if (timeMode === 'all') {
+      decadeLabel.textContent = 'All Eras';
+      decadeSlider.disabled = true;
+      decadeSlider.style.opacity = '0.3';
+    } else {
+      decadeSlider.disabled = false;
+      decadeSlider.style.opacity = '1';
+      updateDecadeLabel();
+    }
+    if (currentView === 'artists') renderArtistView();
+  });
+});
+
+decadeSlider.addEventListener('input', function() {
+  currentDecade = parseInt(this.value);
+  updateDecadeLabel();
+  if (currentView === 'artists') renderArtistView();
+});
+
+function updateDecadeLabel() {
+  if (timeMode === 'filter') {
+    decadeLabel.textContent = `${currentDecade}s`;
+  } else if (timeMode === 'cumulative') {
+    decadeLabel.textContent = `< ${currentDecade + 10}`;
+  }
+}
+
 // Search
 const searchInput = document.getElementById('search-input');
 const searchResults = document.getElementById('search-results');
 
 searchInput.addEventListener('input', function() {
   const query = this.value.toLowerCase().trim();
-  if (!query || !data) {
-    searchResults.style.display = 'none';
-    return;
-  }
+  if (!query || !data) { searchResults.style.display = 'none'; return; }
 
   const matches = data.artists.filter(a =>
     a.name.toLowerCase().includes(query) ||
     genreMap[a.genre]?.name.toLowerCase().includes(query)
   ).slice(0, 10);
 
-  if (matches.length === 0) {
-    searchResults.style.display = 'none';
-    return;
-  }
+  if (!matches.length) { searchResults.style.display = 'none'; return; }
 
   searchResults.innerHTML = matches.map(a => `
     <div class="search-result-item" data-id="${a.id}">
-      <span class="search-result-dot" style="background:${genreMap[a.genre]?.color}"></span>
+      <span class="search-result-dot" style="background:${genreMap[a.genre]?.color}; box-shadow: 0 0 4px ${genreMap[a.genre]?.color}"></span>
       <span class="search-result-name">${a.name}</span>
       <span class="search-result-genre">${genreMap[a.genre]?.name}</span>
     </div>
@@ -812,10 +1124,9 @@ searchInput.addEventListener('input', function() {
 
   searchResults.querySelectorAll('.search-result-item').forEach(item => {
     item.addEventListener('click', () => {
-      const id = item.dataset.id;
       searchResults.style.display = 'none';
       searchInput.value = '';
-      focusOnArtist(id);
+      focusOnArtist(item.dataset.id);
     });
   });
 });
@@ -828,30 +1139,37 @@ function focusOnArtist(id) {
   if (currentView !== 'artists') {
     activeGenreFilter = null;
     document.querySelectorAll('.legend-item').forEach(el => el.classList.remove('dimmed'));
+    // Reset time to all so the artist is visible
+    timeMode = 'all';
+    document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.time-btn[data-mode="all"]').classList.add('active');
+    decadeLabel.textContent = 'All Eras';
+    decadeSlider.disabled = true;
+    decadeSlider.style.opacity = '0.3';
     document.querySelector('.view-btn[data-view="artists"]').click();
-    setTimeout(() => doFocus(id), 600);
+    setTimeout(() => doFocus(id), 800);
   } else {
     doFocus(id);
   }
 }
 
 function doFocus(id) {
-  const node = d3.selectAll('g g g').filter(d => d.id === id);
+  const node = nodesLayer.selectAll('g').filter(d => d.id === id);
   if (node.empty()) return;
   const d = node.datum();
   if (!d) return;
 
   svg.transition().duration(800).call(
     zoom.transform,
-    d3.zoomIdentity.translate(width/2, height/2).scale(1.5).translate(-d.x, -d.y)
+    d3.zoomIdentity.translate(W / 2, H / 2).scale(1.5).translate(-d.x, -d.y)
   );
 
-  // Flash effect
-  node.select('circle')
-    .transition().duration(200).attr('fill-opacity', 0.8)
-    .transition().duration(200).attr('fill-opacity', 0.2)
-    .transition().duration(200).attr('fill-opacity', 0.8)
-    .transition().duration(200).attr('fill-opacity', 0.2);
+  // Pulse effect
+  node.select('.main-circle')
+    .transition().duration(200).attr('fill-opacity', 0.9).attr('r', d => getRadius(d) + 4)
+    .transition().duration(200).attr('fill-opacity', 0.35).attr('r', d => getRadius(d))
+    .transition().duration(200).attr('fill-opacity', 0.9).attr('r', d => getRadius(d) + 4)
+    .transition().duration(200).attr('fill-opacity', d => d.importance >= 10 ? 0.6 : 0.35).attr('r', d => getRadius(d));
 
   showInfoPanel(d);
 }
@@ -860,7 +1178,7 @@ function doFocus(id) {
 function showTooltip(event, d) {
   const tt = document.getElementById('tooltip');
   const genre = genreMap[d.genre];
-  tt.innerHTML = `<div class="tt-name">${d.name}</div><div class="tt-genre">${genre?.name || ''} | ${d.years}</div>`;
+  tt.innerHTML = `<div class="tt-name" style="color:${genre?.color}">${d.name}</div><div class="tt-genre">${genre?.name || ''} | ${d.years}</div>`;
   tt.style.display = 'block';
   tt.style.left = (event.pageX + 15) + 'px';
   tt.style.top = (event.pageY - 10) + 'px';
@@ -894,9 +1212,9 @@ function showInfoPanel(d) {
   })).filter(i => i.artist);
 
   content.innerHTML = `
-    <div class="artist-name">${d.name}</div>
+    <div class="artist-name" style="color:${genre?.color}">${d.name}</div>
     <div class="artist-years">${d.years}</div>
-    <div class="artist-genre" style="background:${genre?.color}33; color:${genre?.color}">${genre?.name}</div>
+    <div class="artist-genre" style="background:${genre?.color}22; color:${genre?.color}; border: 1px solid ${genre?.color}33">${genre?.name}</div>
     ${influencedBy.length > 0 ? `
       <div class="connections-title">Influenced by</div>
       <ul class="connection-list">
@@ -910,7 +1228,7 @@ function showInfoPanel(d) {
       </ul>
     ` : ''}
     ${influenced.length > 0 ? `
-      <div class="connections-title" style="margin-top:10px">Influenced</div>
+      <div class="connections-title" style="margin-top:8px">Influenced</div>
       <ul class="connection-list">
         ${influenced.map(c => `
           <li class="connection-item" data-id="${c.artist.id}">
@@ -926,9 +1244,7 @@ function showInfoPanel(d) {
   panel.style.display = 'block';
 
   content.querySelectorAll('.connection-item').forEach(item => {
-    item.addEventListener('click', () => {
-      focusOnArtist(item.dataset.id);
-    });
+    item.addEventListener('click', () => focusOnArtist(item.dataset.id));
   });
 }
 
@@ -946,6 +1262,9 @@ window.addEventListener('resize', () => {
   const w = window.innerWidth;
   const h = window.innerHeight;
   svg.attr('width', w).attr('height', h);
+  bgCanvas.width = w;
+  bgCanvas.height = h;
+  drawStarfield();
 });
 </script>
 </body>
